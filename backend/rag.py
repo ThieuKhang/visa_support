@@ -145,9 +145,9 @@ def answer_question(question: str, country_code: str) -> dict[str, Any]:
             "disclaimer": DISCLAIMER,
         }
 
-    api_key = os.getenv("OPENAI_API_KEY")
+    api_key = os.getenv("LLM_API_KEY")
     if not api_key:
-        raise RAGConfigurationError("OPENAI_API_KEY is required to answer questions.")
+        raise RAGConfigurationError("LLM_API_KEY is required to answer questions.")
 
     client_options: dict[str, str] = {"api_key": api_key}
     base_url = os.getenv("OPENAI_BASE_URL")
