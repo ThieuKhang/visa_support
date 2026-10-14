@@ -1,1 +1,6 @@
-"fastapi\nuvicorn\npydantic\nchromadb\npython-dotenv" 
+fastapi
+uvicorn
+pydantic>=2
+chromadb
+openai>=1.30.0
+python-dotenv
