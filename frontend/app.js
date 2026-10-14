@@ -2,10 +2,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const chatMessages = document.getElementById('chat-messages');
     const chatInput = document.getElementById('chat-input');
     const sendBtn = document.getElementById('send-btn');
+    const chatWidget = document.getElementById('chat-widget');
+    const chatLauncher = document.getElementById('chat-launcher');
+    const chatClose = document.getElementById('chat-close');
 
     if (!chatMessages || !chatInput || !sendBtn) {
         return;
     }
+
+    function openChat() {
+        if (!chatWidget || !chatLauncher) {
+            return;
+        }
+        chatWidget.hidden = false;
+        chatLauncher.setAttribute('aria-expanded', 'true');
+        chatInput.focus();
+    }
+
+    function closeChat() {
+        if (!chatWidget || !chatLauncher) {
+            return;
+        }
+        chatWidget.hidden = true;
+        chatLauncher.setAttribute('aria-expanded', 'false');
+        chatLauncher.focus();
+    }
+
+    chatLauncher?.addEventListener('click', openChat);
+    chatClose?.addEventListener('click', closeChat);
 
     const localFrontend = ['localhost', '127.0.0.1'].includes(window.location.hostname)
         && window.location.port !== '8001';
