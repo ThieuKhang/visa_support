@@ -5,7 +5,9 @@ from typing import Any
 import chromadb
 from chromadb.errors import ChromaError
 from dotenv import load_dotenv
-from openai import OpenAI, OpenAIError
+from google import genai
+from google.genai import types
+from google.genai.errors import APIError
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
@@ -49,6 +51,33 @@ class KnowledgeBaseError(Exception):
 
 class LanguageModelError(Exception):
     """Raised when the language model request fails."""
+
+
+def generate_gemini_response(prompt: str, system_instruction: str | None = None) -> str:
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise RAGConfigurationError("GEMINI_API_KEY is required to answer questions.")
+
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
+    config_options: dict[str, Any] = {"temperature": 0}
+    if system_instruction:
+        config_options["system_instruction"] = system_instruction
+    config = types.GenerateContentConfig(**config_options)
+
+    try:
+        response = genai.Client(api_key=api_key).models.generate_content(
+            model=model,
+            contents=prompt,
+            config=config,
+        )
+    except APIError as exc:
+        raise LanguageModelError("The language model service could not answer the prompt.") from exc
+
+    answer = response.text
+    if not answer or not answer.strip():
+        raise LanguageModelError("The language model returned an empty response.")
+    return answer.strip()
 
 
 def _get_retrieval_count() -> int:
@@ -145,31 +174,9 @@ def answer_question(question: str, country_code: str) -> dict[str, Any]:
             "disclaimer": DISCLAIMER,
         }
 
-    api_key = os.getenv("LLM_API_KEY")
-    if not api_key:
-        raise RAGConfigurationError("LLM_API_KEY is required to answer questions.")
-
-    client_options: dict[str, str] = {"api_key": api_key}
-    base_url = os.getenv("LLM_BASE_URL")
-    if base_url:
-        client_options["base_url"] = base_url
-    model = os.getenv("LLM_MODEL", "gpt-4o-mini")
-
     user_prompt = build_user_prompt(question, country_code, context_chunks)
 
-    try:
-        response = OpenAI(**client_options).chat.completions.create(
-            model=model,
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_prompt},
-            ],
-            temperature=0,
-        )
-    except OpenAIError as exc:
-        raise LanguageModelError("The language model service could not answer the question.") from exc
-
-    answer = response.choices[0].message.content if response.choices else None
+    answer = generate_gemini_response(user_prompt, SYSTEM_PROMPT)
     return {
         "answer": answer.strip() if answer and answer.strip() else FALLBACK_ANSWER,
         "sources": sources,

@@ -31,10 +31,8 @@ document.addEventListener('DOMContentLoaded', () => {
     chatLauncher?.addEventListener('click', openChat);
     chatClose?.addEventListener('click', closeChat);
 
-    const localFrontend = ['localhost', '127.0.0.1'].includes(window.location.hostname)
-        && window.location.port !== '8001';
     const chatEndpoint = window.CHAT_API_URL
-        || (localFrontend ? 'http://127.0.0.1:8001/chat' : '/chat');
+        || (window.location.port === '8000' ? '/chat' : 'http://127.0.0.1:8000/chat');
 
     async function sendMessage() {
         const text = chatInput.value.trim();
