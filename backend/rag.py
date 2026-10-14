@@ -150,10 +150,10 @@ def answer_question(question: str, country_code: str) -> dict[str, Any]:
         raise RAGConfigurationError("LLM_API_KEY is required to answer questions.")
 
     client_options: dict[str, str] = {"api_key": api_key}
-    base_url = os.getenv("OPENAI_BASE_URL")
+    base_url = os.getenv("LLM_BASE_URL")
     if base_url:
         client_options["base_url"] = base_url
-    model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+    model = os.getenv("LLM_MODEL", "gpt-4o-mini")
 
     user_prompt = build_user_prompt(question, country_code, context_chunks)
 
