@@ -1,0 +1,47 @@
+<button type="button" id="chat-launcher" class="chat-launcher" aria-label="Open Visa Assistant chat"
+    aria-controls="chat-widget" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.7-3.4A7.5 7.5 0 1 1 20 11.5Z"></path>
+        <circle cx="9" cy="11.5" r="1"></circle>
+        <circle cx="12.5" cy="11.5" r="1"></circle>
+        <circle cx="16" cy="11.5" r="1"></circle>
+    </svg>
+</button>
+
+<aside id="chat-widget" class="chat-container" aria-label="English-only visa assistant" hidden>
+    <div class="chat-header">
+        <span>Visa Assistant</span>
+        <div class="chat-header-actions">
+            <button type="button" id="chat-expand" class="chat-expand" aria-label="Extend chat window"
+                aria-expanded="false" title="Extend chat window">
+                <svg class="expand-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5"></path>
+                </svg>
+                <svg class="collapse-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="m9 3-6 6M3 3v6h6M15 21l6-6M21 21v-6h-6"></path>
+                </svg>
+            </button>
+            <button type="button" id="chat-close" class="chat-close" aria-label="Close chat" title="Close chat">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M6 6l12 12M18 6L6 18"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <div id="chat-messages" class="chat-messages" aria-live="polite" aria-relevant="additions">
+        <div class="message assistant">
+            Hello! I can answer questions about the Japanese student visa using verified sources. What would you
+            like to know?
+        </div>
+    </div>
+    <form class="chat-input-area" onsubmit="return false">
+        <label class="visually-hidden" for="chat-input">Ask a question</label>
+        <textarea id="chat-input" rows="1" placeholder="Ask a question..." autocomplete="off"></textarea>
+        <button type="button" id="send-btn" class="send-button" aria-label="Send message" title="Send message">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M21 3 10 14"></path>
+                <path d="m21 3-7 18-4-7-7-4 18-7Z"></path>
+            </svg>
+        </button>
+    </form>
+</aside>

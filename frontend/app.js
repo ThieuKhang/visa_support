@@ -1,10 +1,45 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    const languageMount = document.getElementById('language-switch-mount');
+    if (languageMount) {
+        try {
+            const languageResponse = await fetch(new URL('../language-switch.html', window.location.href));
+            if (!languageResponse.ok) {
+                throw new Error(`Language switch failed to load (${languageResponse.status}).`);
+            }
+            languageMount.innerHTML = await languageResponse.text();
+            const languageLink = languageMount.querySelector('.language-switch');
+            const languageUrl = languageMount.dataset.href;
+            if (languageLink && languageUrl) {
+                languageLink.href = languageUrl;
+            }
+        } catch (error) {
+            console.error('Language switch loading error:', error);
+        }
+    }
+
+    const chatMount = document.getElementById('chat-widget-mount');
+    if (!chatMount) {
+        return;
+    }
+
+    try {
+        const widgetResponse = await fetch(new URL('../chat-widget.html', window.location.href));
+        if (!widgetResponse.ok) {
+            throw new Error(`Chat widget failed to load (${widgetResponse.status}).`);
+        }
+        chatMount.innerHTML = await widgetResponse.text();
+    } catch (error) {
+        console.error('Chat widget loading error:', error);
+        return;
+    }
+
     const chatMessages = document.getElementById('chat-messages');
     const chatInput = document.getElementById('chat-input');
     const sendBtn = document.getElementById('send-btn');
     const chatWidget = document.getElementById('chat-widget');
     const chatLauncher = document.getElementById('chat-launcher');
     const chatClose = document.getElementById('chat-close');
+    const chatExpand = document.getElementById('chat-expand');
 
     if (!chatMessages || !chatInput || !sendBtn) {
         return;
@@ -31,6 +66,17 @@ document.addEventListener('DOMContentLoaded', () => {
     chatLauncher?.addEventListener('click', openChat);
     chatClose?.addEventListener('click', closeChat);
 
+    chatExpand?.addEventListener('click', () => {
+        const isExpanded = chatWidget.classList.toggle('chat-container-expanded');
+        chatExpand.setAttribute('aria-expanded', String(isExpanded));
+        chatExpand.setAttribute(
+            'aria-label',
+            isExpanded ? 'Shrink chat window' : 'Extend chat window'
+        );
+        chatExpand.title = isExpanded ? 'Shrink chat window' : 'Extend chat window';
+        chatExpand.classList.toggle('chat-expand-collapse', isExpanded);
+    });
+
     const chatEndpoint = window.CHAT_API_URL
         || (window.location.port === '8000' ? '/chat' : 'http://127.0.0.1:8000/chat');
 
@@ -42,6 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         appendMessage(text, 'user');
         chatInput.value = '';
+        resizeInput();
         const loadingNode = appendMessage('…', 'assistant');
         sendBtn.disabled = true;
 
@@ -70,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             loadingNode.remove();
             const message = error instanceof Error ? error.message : 'Unknown error.';
-            appendMessage(`Unable to get an answer: ${message}`, 'assistant');
+            appendMessage(`Unable to get an answer from ${chatEndpoint}: ${message}`, 'assistant');
             console.error('Chat API Error:', error);
         } finally {
             sendBtn.disabled = false;
@@ -156,11 +203,18 @@ document.addEventListener('DOMContentLoaded', () => {
         chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 
+    function resizeInput() {
+        chatInput.style.height = 'auto';
+        chatInput.style.height = `${Math.min(chatInput.scrollHeight, 140)}px`;
+    }
+
     sendBtn.addEventListener('click', sendMessage);
+    chatInput.addEventListener('input', resizeInput);
     chatInput.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
             event.preventDefault();
             sendMessage();
         }
     });
+    resizeInput();
 });

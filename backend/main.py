@@ -8,20 +8,24 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 if __package__:
+    from .gemini import (
+        GeminiConfigurationError,
+        GeminiRequestError,
+        generate_response,
+    )
     from .rag import (
         KnowledgeBaseError,
         LanguageModelError,
         RAGConfigurationError,
         answer_question,
-        generate_gemini_response,
     )
 else:
+    from gemini import GeminiConfigurationError, GeminiRequestError, generate_response
     from rag import (
         KnowledgeBaseError,
         LanguageModelError,
         RAGConfigurationError,
         answer_question,
-        generate_gemini_response,
     )
 
 
@@ -114,10 +118,10 @@ def chat(request: ChatRequest) -> dict[str, Any]:
 @app.post("/gemini", response_model=GeminiResponse)
 def gemini(request: GeminiRequest) -> GeminiResponse:
     try:
-        return GeminiResponse(response=generate_gemini_response(request.prompt))
-    except RAGConfigurationError as exc:
+        return GeminiResponse(response=generate_response(request.prompt))
+    except GeminiConfigurationError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
-    except LanguageModelError as exc:
+    except GeminiRequestError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
