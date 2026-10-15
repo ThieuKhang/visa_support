@@ -1,16 +1,65 @@
 document.addEventListener('DOMContentLoaded', async () => {
+    const searchInput = document.getElementById('article-search-input');
+    const searchForm = document.querySelector('.article-search');
+    const articleCards = [...document.querySelectorAll('.article-card')];
+    const searchStatus = document.getElementById('article-search-status');
+    const searchEmpty = document.getElementById('article-search-empty');
+
+    if (searchInput && searchForm && articleCards.length > 0) {
+        const updateArticleResults = () => {
+            const query = searchInput.value.trim().toLocaleLowerCase();
+            let visibleCount = 0;
+
+            articleCards.forEach((card) => {
+                const matches = !query || card.textContent.toLocaleLowerCase().includes(query);
+                card.hidden = !matches;
+                if (matches) {
+                    visibleCount += 1;
+                }
+            });
+
+            if (searchStatus) {
+                searchStatus.textContent = query
+                    ? `${visibleCount} ${visibleCount === 1 ? 'guide' : 'guides'} found`
+                    : `${visibleCount} guides available`;
+            }
+            if (searchEmpty) {
+                searchEmpty.hidden = visibleCount !== 0;
+            }
+        };
+
+        searchInput.addEventListener('input', updateArticleResults);
+        searchForm.addEventListener('submit', (event) => event.preventDefault());
+        updateArticleResults();
+    }
+
     const languageMount = document.getElementById('language-switch-mount');
     if (languageMount) {
         try {
-            const languageResponse = await fetch(new URL('../language-switch.html', window.location.href));
+            const languageFragmentUrl = new URL('../language-switch.html', window.location.href);
+            languageFragmentUrl.searchParams.set('v', '2');
+            const languageResponse = await fetch(languageFragmentUrl, { cache: 'no-store' });
             if (!languageResponse.ok) {
                 throw new Error(`Language switch failed to load (${languageResponse.status}).`);
             }
             languageMount.innerHTML = await languageResponse.text();
             const languageLink = languageMount.querySelector('.language-switch');
+            const languageFlag = languageMount.querySelector('.language-flag');
             const languageUrl = languageMount.dataset.href;
+            const language = languageMount.dataset.language || 'zh-CN';
+            const languageLabel = languageMount.dataset.label || 'Switch language';
+            const languageTitle = languageMount.dataset.title || languageLabel;
             if (languageLink && languageUrl) {
                 languageLink.href = languageUrl;
+                languageLink.lang = language;
+                languageLink.hreflang = language;
+                languageLink.setAttribute('aria-label', languageLabel);
+                languageLink.title = languageTitle;
+            }
+            if (languageFlag) {
+                languageFlag.textContent = language.toLowerCase().startsWith('en')
+                    ? '🇺🇸'
+                    : '🇨🇳';
             }
         } catch (error) {
             console.error('Language switch loading error:', error);
@@ -23,7 +72,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     try {
-        const widgetResponse = await fetch(new URL('../chat-widget.html', window.location.href));
+        const widgetUrl = new URL('../chat-widget.html', window.location.href);
+        widgetUrl.searchParams.set('v', '2');
+        const widgetResponse = await fetch(widgetUrl, { cache: 'no-store' });
         if (!widgetResponse.ok) {
             throw new Error(`Chat widget failed to load (${widgetResponse.status}).`);
         }
@@ -77,8 +128,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         chatExpand.classList.toggle('chat-expand-collapse', isExpanded);
     });
 
+    const backendHost = window.location.hostname || '127.0.0.1';
     const chatEndpoint = window.CHAT_API_URL
-        || (window.location.port === '8000' ? '/chat' : 'http://127.0.0.1:8000/chat');
+        || (window.location.port === '8000'
+            ? '/chat'
+            : `http://${backendHost}:8000/chat`);
 
     async function sendMessage() {
         const text = chatInput.value.trim();
@@ -143,13 +197,23 @@ document.addEventListener('DOMContentLoaded', async () => {
         answer.style.margin = '0 0 10px 0';
         message.appendChild(answer);
 
-        if (Array.isArray(data.sources) && data.sources.length > 0) {
+        const sources = Array.isArray(data.sources) ? data.sources : [];
+        const primarySourceUrl = sources.find((source) => (
+            source
+            && typeof source.url === 'string'
+            && /^https?:\/\//i.test(source.url)
+        ))?.url;
+        const relevantSources = primarySourceUrl
+            ? sources.filter((source) => source?.url === primarySourceUrl)
+            : [];
+
+        if (relevantSources.length > 0) {
             const details = document.createElement('details');
             const summary = document.createElement('summary');
             summary.textContent = 'Sources';
             details.appendChild(summary);
 
-            data.sources.forEach((source) => {
+            relevantSources.forEach((source) => {
                 const citation = document.createElement('div');
                 citation.style.marginTop = '10px';
 
@@ -205,7 +269,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     function resizeInput() {
         chatInput.style.height = 'auto';
-        chatInput.style.height = `${Math.min(chatInput.scrollHeight, 140)}px`;
+        const height = Math.min(chatInput.scrollHeight, 140);
+        chatInput.style.height = `${height}px`;
+        chatInput.style.overflowY = chatInput.scrollHeight > 140 ? 'auto' : 'hidden';
     }
 
     sendBtn.addEventListener('click', sendMessage);
