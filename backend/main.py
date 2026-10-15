@@ -7,12 +7,26 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from .rag import (
-    KnowledgeBaseError,
-    LanguageModelError,
-    RAGConfigurationError,
-    answer_question,
-)
+if __package__:
+    from .gemini import (
+        GeminiConfigurationError,
+        GeminiRequestError,
+        generate_response,
+    )
+    from .rag import (
+        KnowledgeBaseError,
+        LanguageModelError,
+        RAGConfigurationError,
+        answer_question,
+    )
+else:
+    from gemini import GeminiConfigurationError, GeminiRequestError, generate_response
+    from rag import (
+        KnowledgeBaseError,
+        LanguageModelError,
+        RAGConfigurationError,
+        answer_question,
+    )
 
 
 class ChatContext(BaseModel):
@@ -48,6 +62,24 @@ class ChatResponse(BaseModel):
     disclaimer: str
 
 
+class GeminiRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    prompt: str = Field(min_length=1, max_length=4000)
+
+    @field_validator("prompt")
+    @classmethod
+    def prompt_must_not_be_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Prompt must not be blank.")
+        return value
+
+
+class GeminiResponse(BaseModel):
+    response: str
+
+
 app = FastAPI(title="Verified Student Visa Assistant")
 
 allowed_origins = [
@@ -62,6 +94,9 @@ allowed_origins = [
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
+    allow_origin_regex=(
+        r"https?://(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3})(:\d+)?$"
+    ),
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
@@ -79,6 +114,16 @@ def chat(request: ChatRequest) -> dict[str, Any]:
     except KnowledgeBaseError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except LanguageModelError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@app.post("/gemini", response_model=GeminiResponse)
+def gemini(request: GeminiRequest) -> GeminiResponse:
+    try:
+        return GeminiResponse(response=generate_response(request.prompt))
+    except GeminiConfigurationError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except GeminiRequestError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 

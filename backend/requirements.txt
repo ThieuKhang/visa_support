@@ -2,5 +2,5 @@ fastapi
 uvicorn
 pydantic>=2
 chromadb
-openai>=1.30.0
+google-genai>=1.0.0
 python-dotenv
