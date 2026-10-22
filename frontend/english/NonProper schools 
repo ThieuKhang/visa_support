@@ -1,0 +1,34 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="alternate" hreflang="zh" href="../chinese/riben-liuxue-qianzheng-zhengce-zhongguo-shenqingren.html">
+  <link rel="stylesheet" href="../style.css?v=7">
+  <title>Demographic Policies: Retaining Chinese Graduates in Japan's Workforce</title>
+</head>
+<body>
+  <nav class="article-nav">
+    <a href="../index.html?v=15">Back</a>
+    <div data-href="../chinese/riben-liuxue-qianzheng-zhengce-zhongguo-shenqingren.html"></div>
+  </nav>
+
+  <main class="container article-page">
+    <article>
+      <section>
+        <h1>Demographic Policies: Retaining Chinese Graduates in Japan's Workforce</h1>
+
+        <h2>Japanese-Taught Track (Regular)</h2>
+        <p>Rewards JLPT N1 holders and +25 bonus points on the HSP PR fast-track.</p>
+
+        <h2>English-Taught Track (SGU)</h2>
+        <p>Relies on the J-Find 2-year job-hunting visa (for Top 100 SGU universities) and English-friendly IT/corporate hiring tracks due to lower Japanese fluency.</p>
+      </section>
+    </article>
+  </main>
+
+  <div id="chat-widget-mount"></div>
+  <script src="../app.js?v=14"></script>
+</body>
+</html>
