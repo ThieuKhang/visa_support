@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Official travel and study alerts relevant to planning study in Japan.">
+    <link rel="stylesheet" href="../style.css?v=7">
+    <title>Japan Travel and Study Alerts</title>
+</head>
+<body>
+    <main class="container article-page">
+        <nav class="article-top-nav" aria-label="Article navigation">
+            <a href="../index.html">← Back to Article Directory</a>
+            <div id="language-switch-mount" data-href="../chinese/riben-liuxue-qianzheng-zhengce-zhongguo-shenqingren.html"></div>
+        </nav>
+        <article>
+            <h1>Japan Travel and Study Alerts</h1>
+            <p>Official travel and study alerts can change how applicants plan a trip, enrollment, and document submission.</p>
+            <section>
+                <h2>Check the issuing authority</h2>
+                <p>Review the current notice from the responsible government authority and confirm its publication date, scope, and intended audience. Do not treat social-media summaries or agency commentary as a substitute for the original notice.</p>
+            </section>
+            <section>
+                <h2>Separate a warning from an application rule</h2>
+                <p>A travel or safety warning may affect planning without changing Japanese immigration requirements. Confirm any entry, visa, or school procedure with the Japanese embassy, consulate, Immigration Services Agency, and your school.</p>
+            </section>
+            <p class="disclaimer">Research brief for planning only. Policies and notices may change. Verify current instructions with the relevant authorities.</p>
+        </article>
+    </main>
+    <div id="chat-widget-mount"></div>
+    <script src="../app.js?v=14"></script>
+</body>
+</html>
